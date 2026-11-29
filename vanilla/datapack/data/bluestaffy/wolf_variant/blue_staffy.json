@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "wild": "bluestaffy:entity/wolf/blue_staffy",
+    "tame": "bluestaffy:entity/wolf/blue_staffy_tame",
+    "angry": "bluestaffy:entity/wolf/blue_staffy_angry"
+  },
+  "baby_assets": {
+    "wild": "bluestaffy:entity/wolf/blue_staffy_baby",
+    "tame": "bluestaffy:entity/wolf/blue_staffy_tame_baby",
+    "angry": "bluestaffy:entity/wolf/blue_staffy_angry_baby"
+  },
+  "spawn_conditions": [
+    {
+      "condition": {
+        "type": "minecraft:biome",
+        "biomes": "minecraft:forest"
+      },
+      "priority": 1
+    }
+  ]
+}

@@ -60,6 +60,45 @@ While zooming the dog sprints at **2.5× normal speed** in tight, erratic arcs (
 
 ---
 
+## Vanilla edition (no mods needed)
+
+Blue Staffy also ships as a **data pack + resource pack** for plain Minecraft 26.3: no Fabric, no
+NeoForge, and friends can join a LAN world without installing anything but the resource pack.
+In this edition the Blue Staffy is a custom **wolf variant**, so it uses the wolf's body shape and animations
+(the custom Staffy model and head-tilt/flop animations need the mod).
+
+| File | Goes in | Who needs it |
+|---|---|---|
+| `bluestaffy-datapack-<version>.zip` | `saves/<world>/datapacks/` | The world (host) |
+| `bluestaffy-resourcepack-<version>.zip` | `resourcepacks/`, then enable it in Options → Resource Packs | Every player (otherwise the Staffy shows as a missing texture) |
+| `bluestaffy-demo-world-<version>.zip` | Unzip into `saves/` | Anyone who wants to try it — packs are built in |
+
+**Getting a Blue Staffy**
+- Spawns naturally in **forests** (about half the wolves in newly generated forest chunks)
+- Rename any wolf **"Blue Staffy"** or **"Staffy"** with a name tag and it becomes one
+- `/function bluestaffy:give_egg` gives a Blue Staffy spawn egg; `/function bluestaffy:summon` spawns one where you stand
+
+**Behaviours** (run by the data pack, so everyone in the world sees them)
+- Zoomies: cooked steak while hurt (14–18 s, triple bark, barks throughout), other meat while hurt (6–9 s),
+  told to stand up (3–5 s), out of the water onto dry land (3–5 s), owner returns after 30 s+ away (2–3 s).
+  ~2.5× speed, erratic turns every 5–7 ticks, hops up blocks, 1.5 bump damage per target per second
+- Steak at full health: an excited triple bark, no zoomies
+- Snorts (pig snort) as its idle sound, plus the pug-ish "puglin" wolf voice for whines, growls and pants
+- Sitting: soft whimpers; after 15 s it dozes off with sleepy sighs at random pitches
+- Slate-blue coat with a white chest blaze and white toes (wild, tame, angry and puppy textures)
+
+```bash
+make packs          # build/packs/bluestaffy-{datapack,resourcepack}-<version>.zip
+make demo-world     # build/packs/bluestaffy-demo-world-<version>.zip (generates a world with a vanilla server)
+make deploy-packs   # install on DEPLOY_HOST: resource pack, data pack into DEPLOY_WORLDS (backed up first), demo world
+```
+
+Source lives in `vanilla/`. The coat textures are generated from vanilla's Ashen wolf by
+`vanilla/tools/gen_textures.py` (re-run it after tweaking colours; edit the PNGs directly for hand-painted changes),
+and `vanilla/tools/preview.py` renders a quick 3/4 preview of a coat without starting the game.
+
+---
+
 ## Installing the mod
 
 ### Fabric

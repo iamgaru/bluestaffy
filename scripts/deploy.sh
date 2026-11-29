@@ -3,8 +3,10 @@
 #
 #   scripts/deploy.sh setup   — one-time: install a Fabric Loader profile into the official Minecraft Launcher
 #   scripts/deploy.sh mods    — copy bluestaffy + Fabric API + Architectury API into the game dir's mods folder
+#   scripts/deploy.sh packs   — vanilla edition: resource pack, data pack into DEPLOY_WORLDS, demo world
 #
-# Config (env): DEPLOY_HOST (ssh host/alias), DEPLOY_MC_DIR (game dir, relative to remote $HOME or absolute)
+# Config (env): DEPLOY_HOST (ssh host/alias), DEPLOY_MC_DIR (game dir, relative to remote $HOME or absolute),
+#               DEPLOY_WORLDS (comma-separated save folder names that get the data pack)
 # Versions come from gradle.properties so the deployed deps always match what the mod was built against.
 set -euo pipefail
 
@@ -106,8 +108,84 @@ SH
     echo "Deployed. Restart Minecraft on ${HOST} with the Fabric installation to load the new build."
 }
 
+packs() {
+    local version rp dp demo staging
+    version="$(prop mod_version)"
+    rp="build/packs/bluestaffy-resourcepack-${version}.zip"
+    dp="build/packs/bluestaffy-datapack-${version}.zip"
+    demo="build/packs/bluestaffy-demo-world-${version}.zip"
+    for f in "$rp" "$dp" "$demo"; do [ -f "$f" ] || die "missing $f — run 'make packs demo-world' first"; done
+
+    staging="$(mktemp -d)"
+    trap 'rm -rf "$staging"' RETURN
+    cp "$rp" "$dp" "$demo" "$staging/"
+    ssh_run <<'SH'
+rm -rf /tmp/bluestaffy-deploy && mkdir -p /tmp/bluestaffy-deploy
+SH
+    tar -C "$staging" -cf - . | ssh -o BatchMode=yes "$HOST" "tar -C /tmp/bluestaffy-deploy -xf -"
+
+    echo "Installing vanilla packs on ${HOST}:${MC_DIR}"
+    ssh_run "$MC_DIR" "${DEPLOY_WORLDS:-}" "$(basename "$rp")" "$(basename "$dp")" "$(basename "$demo")" <<'SH'
+set -euo pipefail
+cd "$HOME"; [ -d "$1" ] || { echo "error: no Minecraft game dir at $1" >&2; exit 1; }
+cd "$1"; IN=/tmp/bluestaffy-deploy; rp="$3"; dp="$4"; demo="$5"
+
+mkdir -p resourcepacks
+rm -f resourcepacks/bluestaffy-resourcepack-*.zip
+cp "$IN/$rp" resourcepacks/
+echo "  + resourcepacks/$rp"
+
+IFS=',' read -r -a worlds <<< "$2"
+for w in "${worlds[@]}"; do
+    [ -n "$w" ] || continue
+    if [ ! -d "saves/$w" ]; then echo "  ! no world named '$w' — skipped"; continue; fi
+    # First install into a world: back it up, since the pack changes how its wolves behave
+    if ! ls "saves/$w/datapacks"/bluestaffy-datapack-*.zip >/dev/null 2>&1; then
+        mkdir -p backups
+        backup="backups/${w}-before-bluestaffy-$(date +%Y%m%d-%H%M%S).tar.gz"
+        tar -czf "$backup" -C saves "$w"
+        echo "  = backed up '$w' to $backup"
+    fi
+    mkdir -p "saves/$w/datapacks"
+    rm -f "saves/$w/datapacks"/bluestaffy-datapack-*.zip
+    cp "$IN/$dp" "saves/$w/datapacks/"
+    echo "  + saves/$w/datapacks/$dp"
+done
+
+# The demo world is meant to be played in, so never overwrite an existing copy
+if [ -d "saves/Blue Staffy Demo" ]; then
+    echo "  = saves/Blue Staffy Demo already exists — left as is"
+else
+    unzip -q "$IN/$demo" -d saves && echo "  + saves/Blue Staffy Demo"
+fi
+
+# Turn the resource pack on. The game rewrites options.txt on exit, so only edit it while closed.
+if pgrep -f net.minecraft.client.main.Main >/dev/null || pgrep -f KnotClient >/dev/null; then
+    echo "  ! Minecraft is running: enable 'bluestaffy-resourcepack' under Options > Resource Packs"
+elif [ -f options.txt ]; then
+    python3 - "$rp" <<'PY'
+import json, re, sys
+pack = "file/" + sys.argv[1]
+lines = open("options.txt").read().splitlines()
+for i, line in enumerate(lines):
+    if line.startswith("resourcePacks:"):
+        packs = [p for p in json.loads(line.split(":", 1)[1]) if not re.match(r"file/bluestaffy-resourcepack-", p)]
+        lines[i] = "resourcePacks:" + json.dumps(packs + [pack], separators=(",", ":"))
+        break
+else:
+    lines.append("resourcePacks:" + json.dumps(["vanilla", pack], separators=(",", ":")))
+open("options.txt", "w").write("\n".join(lines) + "\n")
+PY
+    echo "  + enabled $rp in options.txt"
+fi
+rm -rf "$IN"
+SH
+    echo "Done. Open a world that has the data pack (or 'Blue Staffy Demo') to meet a Blue Staffy."
+}
+
 case "${1:-}" in
     setup) setup ;;
     mods)  mods ;;
-    *) die "usage: $0 setup|mods" ;;
+    packs) packs ;;
+    *) die "usage: $0 setup|mods|packs" ;;
 esac

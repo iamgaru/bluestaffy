@@ -2,15 +2,17 @@
 # Usage: make <target>
 
 # Minecraft 26.x needs Java 25 to build; prefer a system JDK 25, else the one in Gradle's JDK folder
-JAVA_HOME ?= $(shell /usr/libexec/java_home -v 25 2>/dev/null || echo $(HOME)/.gradle/jdks/temurin-25/Contents/Home)
+JAVA_HOME ?= $(shell /usr/libexec/java_home -F -v 25 2>/dev/null || echo $(HOME)/.gradle/jdks/temurin-25/Contents/Home)
 export JAVA_HOME
 
 # Remote Minecraft game dir for `make deploy` (an ~/.ssh/config alias works; key auth required)
 DEPLOY_HOST ?= minemac
 DEPLOY_MC_DIR ?= Library/Application Support/minecraft
-export DEPLOY_HOST DEPLOY_MC_DIR
+# Worlds (save folder names, comma-separated) that `make deploy-packs` adds the data pack to
+DEPLOY_WORLDS ?= Schmody
+export DEPLOY_HOST DEPLOY_MC_DIR DEPLOY_WORLDS
 
-.PHONY: build build-fabric build-neoforge run-fabric run-neoforge clean jar-fabric jar-neoforge deploy deploy-setup help
+.PHONY: build build-fabric build-neoforge run-fabric run-neoforge clean jar-fabric jar-neoforge deploy deploy-setup packs demo-world deploy-packs help
 
 help:
 	@echo "Targets:"
@@ -24,6 +26,11 @@ help:
 	@echo "  make jar-neoforge     — build and print the NeoForge JAR path"
 	@echo "  make deploy           — build Fabric JAR and copy it + Fabric API + Architectury to DEPLOY_HOST"
 	@echo "  make deploy-setup     — one-time: install a Fabric Loader profile into DEPLOY_HOST's Minecraft Launcher"
+	@echo ""
+	@echo "Vanilla edition (no mod loader):"
+	@echo "  make packs            — build the data pack and resource pack zips into build/packs/"
+	@echo "  make demo-world       — build a ready-to-play demo world zip (packs embedded)"
+	@echo "  make deploy-packs     — install packs + demo world on DEPLOY_HOST, data pack into DEPLOY_WORLDS"
 
 build:
 	./gradlew :fabric:build :neoforge:build
@@ -54,3 +61,12 @@ deploy: build-fabric
 
 deploy-setup:
 	scripts/deploy.sh setup
+
+packs:
+	scripts/build_packs.sh
+
+demo-world:
+	scripts/make_demo_world.sh
+
+deploy-packs: demo-world
+	scripts/deploy.sh packs

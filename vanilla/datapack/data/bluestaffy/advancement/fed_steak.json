@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "fed": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "item": { "items": "minecraft:cooked_beef" },
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:wolf",
+            "minecraft:components": { "minecraft:wolf/variant": "bluestaffy:blue_staffy" }
+          }
+        }
+      }
+    }
+  },
+  "rewards": { "function": "bluestaffy:feed/steak" }
+}
