@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
-# Deploy the Fabric build of Blue Staffy to a Minecraft instance over SSH:
-# copies bluestaffy + Fabric API + Architectury API into the instance's mods folder.
+# Deploy the Fabric build of Blue Staffy to a Minecraft game dir over SSH.
 #
-# Config (env): DEPLOY_HOST (ssh host/alias), DEPLOY_MC_DIR (instance dir, relative to remote $HOME or absolute)
+#   scripts/deploy.sh setup   — one-time: install a Fabric Loader profile into the official Minecraft Launcher
+#   scripts/deploy.sh mods    — copy bluestaffy + Fabric API + Architectury API into the game dir's mods folder
+#
+# Config (env): DEPLOY_HOST (ssh host/alias), DEPLOY_MC_DIR (game dir, relative to remote $HOME or absolute)
 # Versions come from gradle.properties so the deployed deps always match what the mod was built against.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 HOST="${DEPLOY_HOST:-minemac}"
-MC_DIR="${DEPLOY_MC_DIR:-Library/Application Support/ModrinthApp/profiles/Fabric 26.3}"
+MC_DIR="${DEPLOY_MC_DIR:-Library/Application Support/minecraft}"
+INSTALLER_VERSION="1.1.2"
 CACHE="build/deploy-cache"
 
 prop() { grep -E "^$1=" gradle.properties | cut -d= -f2-; }
 MC_VERSION="$(prop minecraft_version)"
+LOADER_VERSION="$(prop fabric_loader_version)"
 FABRIC_API_VERSION="$(prop fabric_api_version)"
 ARCH_VERSION="$(prop architectury_api_version)"
 MOD_VERSION="$(prop mod_version)"
@@ -47,6 +51,28 @@ print(" ".join([f["filename"], f["url"], f["hashes"]["sha512"]]) if f else "")
     fi
 }
 
+setup() {
+    mkdir -p "$CACHE"
+    local installer="$CACHE/fabric-installer-${INSTALLER_VERSION}.jar"
+    [ -f "$installer" ] || curl -fsSL -o "$installer" \
+        "https://maven.fabricmc.net/net/fabricmc/fabric-installer/${INSTALLER_VERSION}/fabric-installer-${INSTALLER_VERSION}.jar" ||
+        die "could not download the Fabric installer"
+
+    echo "Installing Fabric Loader ${LOADER_VERSION} for Minecraft ${MC_VERSION} into ${HOST}:${MC_DIR}"
+    ssh -o BatchMode=yes "$HOST" 'cat > /tmp/fabric-installer.jar' < "$installer"
+    ssh_run "$MC_DIR" "$MC_VERSION" "$LOADER_VERSION" <<'SH'
+set -euo pipefail
+cd "$HOME"; [ -d "$1" ] || { echo "error: no Minecraft game dir at $1" >&2; exit 1; }
+mc="$(cd "$1" && pwd)"
+# Use the Java runtime the Minecraft Launcher already downloaded
+java="$(find "$mc/runtime" -path '*/Contents/Home/bin/java' -type f 2>/dev/null | sort | tail -1)"
+[ -n "$java" ] || java="$(command -v java)"
+"$java" -jar /tmp/fabric-installer.jar client -dir "$mc" -mcversion "$2" -loader "$3"
+rm -f /tmp/fabric-installer.jar
+SH
+    echo "Done. In the Minecraft Launcher, choose the 'fabric-loader-${MC_VERSION}' installation and press Play."
+}
+
 mods() {
     [ -f "$MOD_JAR" ] || die "missing $MOD_JAR — run 'make build-fabric' first"
     mkdir -p "$CACHE"
@@ -64,7 +90,7 @@ mods() {
     # Remove older copies of the three jars we manage, then unpack the new ones
     ssh_run "$MC_DIR" <<'SH'
 set -euo pipefail
-cd "$HOME"; [ -d "$1" ] || { echo "error: no Minecraft instance at $1" >&2; exit 1; }
+cd "$HOME"; [ -d "$1" ] || { echo "error: no Minecraft game dir at $1" >&2; exit 1; }
 mkdir -p "$1/mods"; cd "$1/mods"
 rm -f bluestaffy-*.jar fabric-api-*.jar architectury-*.jar
 SH
@@ -77,7 +103,11 @@ for j in *.jar; do
     unzip -l "$j" fabric.mod.json >/dev/null 2>&1 || echo "  ! $j is not a Fabric mod and may stop the game loading"
 done
 SH
-    echo "Deployed. (Re)launch the instance on ${HOST} to load the new build."
+    echo "Deployed. Restart Minecraft on ${HOST} with the Fabric installation to load the new build."
 }
 
-mods
+case "${1:-}" in
+    setup) setup ;;
+    mods)  mods ;;
+    *) die "usage: $0 setup|mods" ;;
+esac

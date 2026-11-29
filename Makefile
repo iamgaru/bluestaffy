@@ -5,12 +5,12 @@
 JAVA_HOME ?= $(shell /usr/libexec/java_home -v 25 2>/dev/null || echo $(HOME)/.gradle/jdks/temurin-25/Contents/Home)
 export JAVA_HOME
 
-# Remote Minecraft instance for `make deploy` (an ~/.ssh/config alias works; key auth required)
+# Remote Minecraft game dir for `make deploy` (an ~/.ssh/config alias works; key auth required)
 DEPLOY_HOST ?= minemac
-DEPLOY_MC_DIR ?= Library/Application Support/ModrinthApp/profiles/Fabric 26.3
+DEPLOY_MC_DIR ?= Library/Application Support/minecraft
 export DEPLOY_HOST DEPLOY_MC_DIR
 
-.PHONY: build build-fabric build-neoforge run-fabric run-neoforge clean jar-fabric jar-neoforge deploy help
+.PHONY: build build-fabric build-neoforge run-fabric run-neoforge clean jar-fabric jar-neoforge deploy deploy-setup help
 
 help:
 	@echo "Targets:"
@@ -23,6 +23,7 @@ help:
 	@echo "  make jar-fabric       — build and print the Fabric JAR path"
 	@echo "  make jar-neoforge     — build and print the NeoForge JAR path"
 	@echo "  make deploy           — build Fabric JAR and copy it + Fabric API + Architectury to DEPLOY_HOST"
+	@echo "  make deploy-setup     — one-time: install a Fabric Loader profile into DEPLOY_HOST's Minecraft Launcher"
 
 build:
 	./gradlew :fabric:build :neoforge:build
@@ -50,3 +51,6 @@ jar-neoforge: build-neoforge
 
 deploy: build-fabric
 	scripts/deploy.sh mods
+
+deploy-setup:
+	scripts/deploy.sh setup

@@ -123,9 +123,10 @@ make deploy           # build Fabric JAR and copy it + Fabric API + Architectury
 make help             # list all targets
 ```
 
-`make deploy` defaults to the `minemac` SSH host and its Modrinth "Fabric 26.3" instance; override with
-`make deploy DEPLOY_HOST=<host> DEPLOY_MC_DIR="<instance dir>"`. It replaces only the `bluestaffy-*`, `fabric-api-*`
-and `architectury-*` jars in that instance's `mods/` folder.
+`make deploy` defaults to the `minemac` SSH host and its official Minecraft Launcher game dir; override with
+`make deploy DEPLOY_HOST=<host> DEPLOY_MC_DIR="<game dir>"`. Run `make deploy-setup` once first to add a Fabric
+Loader installation to that launcher. Deploy replaces only the `bluestaffy-*`, `fabric-api-*` and `architectury-*`
+jars in the `mods/` folder.
 
 ---
 
