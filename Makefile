@@ -1,6 +1,10 @@
 # Blue Staffy mod — convenience targets
 # Usage: make <target>
 
+# Minecraft 26.x needs Java 25 to build; prefer a system JDK 25, else the one in Gradle's JDK folder
+JAVA_HOME ?= $(shell /usr/libexec/java_home -v 25 2>/dev/null || echo $(HOME)/.gradle/jdks/temurin-25/Contents/Home)
+export JAVA_HOME
+
 .PHONY: build build-fabric build-neoforge run-fabric run-neoforge clean jar-fabric jar-neoforge help
 
 help:

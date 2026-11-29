@@ -4,7 +4,7 @@ import ai.gamu.bluestaffy.client.model.BlueStaffyModel;
 import ai.gamu.bluestaffy.client.renderer.BlueStaffyRenderer;
 import ai.gamu.bluestaffy.registry.ModEntities;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -12,11 +12,11 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 public final class BlueStaffyFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        EntityModelLayerRegistry.registerModelLayer(
+        ModelLayerRegistry.registerModelLayer(
                 BlueStaffyModel.LAYER_LOCATION,
                 BlueStaffyModel::createBodyLayer
         );
-        EntityModelLayerRegistry.registerModelLayer(
+        ModelLayerRegistry.registerModelLayer(
                 BlueStaffyModel.BABY_LAYER_LOCATION,
                 () -> LayerDefinition.create(
                         BlueStaffyModel.BABY_TRANSFORMER.apply(BlueStaffyModel.createMeshDefinition()),

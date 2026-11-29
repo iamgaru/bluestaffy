@@ -1,4 +1,4 @@
-apply plugin: 'io.github.goooler.shadow'
+apply plugin: 'com.gradleup.shadow'
 
 repositories {
     maven { url 'https://maven.neoforged.net/releases' }
@@ -10,9 +10,6 @@ architectury {
 }
 
 loom {
-    neoForge {
-        version = rootProject.neoforge_version
-    }
     // Resource metadata generation for the template-style neoforge.mods.toml
     runs {
         client { client() }
@@ -31,29 +28,29 @@ configurations {
 dependencies {
     neoForge "net.neoforged:neoforge:${rootProject.neoforge_version}"
 
-    modImplementation "dev.architectury:architectury-neoforge:${rootProject.architectury_api_version}"
+    implementation "dev.architectury:architectury-neoforge:${rootProject.architectury_api_version}"
 
-    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
+    common(project(path: ':common')) { transitive = false }
     shadowCommon(project(path: ':common', configuration: 'transformProductionNeoForge')) { transitive = false }
 }
 
+jar {
+    archiveClassifier = 'raw'
+}
+
+// No remapping on 26.x: the shadow JAR (mod + bundled common classes) is the release JAR
 shadowJar {
     exclude 'fabric.mod.json'
     exclude 'architectury.common.json'
 
+    dependsOn jar
+    mainSpec.sourcePaths.clear()
+    from(zipTree(jar.archiveFile))
     configurations = [project.configurations.shadowCommon]
-    archiveClassifier = 'dev-shadow'
+    archiveClassifier = null
 }
 
-remapJar {
-    input.set shadowJar.archiveFile
-    dependsOn shadowJar
-    archiveClassifier = ''
-}
-
-jar {
-    archiveClassifier = 'dev'
-}
+assemble.dependsOn shadowJar
 
 // Expand properties into the neoforge.mods.toml template
 tasks.named('processResources', ProcessResources).configure {
@@ -81,8 +78,8 @@ publishing {
     publications {
         mavenNeoForge(MavenPublication) {
             artifactId = "${rootProject.archives_base_name}-neoforge"
-            artifact(remapJar) {
-                builtBy remapJar
+            artifact(shadowJar) {
+                builtBy shadowJar
             }
         }
     }

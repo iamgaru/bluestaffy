@@ -6,7 +6,7 @@
 
 A Minecraft mod that adds the Blue Staffordshire Bull Terrier as a tameable companion — with its own personality, behaviours, and that unmistakable Staffy energy.
 
-Available for **Fabric** and **NeoForge** on Minecraft **1.21.11**.
+Available for **Fabric** and **NeoForge** on Minecraft **26.3**.
 
 ---
 
@@ -64,8 +64,8 @@ While zooming the dog sprints at **2.5× normal speed** in tight, erratic arcs (
 
 ### Fabric
 
-1. Install **Fabric Loader 0.19.2** via the [Fabric Installer](https://fabricmc.net/use/installer/)
-2. Install **Fabric API 0.141.3+1.21.11** — drop the Fabric API JAR into your mods folder
+1. Install **Fabric Loader 0.20.1** for Minecraft 26.3 via the [Fabric Installer](https://fabricmc.net/use/installer/)
+2. Drop **Fabric API 0.167.0+26.3** and **Architectury API 22.1.7 (Fabric)** into your mods folder
 3. Drop `bluestaffy-<version>.jar` into your mods folder
 
 ```bash
@@ -74,14 +74,14 @@ make build-fabric   # produces fabric/build/libs/bluestaffy-1.0.0.jar
 
 ### NeoForge
 
-1. Install **NeoForge 21.11.42** — download the installer from [neoforged.net](https://neoforged.net/) and run it:
+1. Install **NeoForge 26.3.0.118** — download the installer from [neoforged.net](https://neoforged.net/) and run it:
    ```
-   java -jar neoforge-21.11.42-installer.jar
+   java -jar neoforge-26.3.0.118-installer.jar
    ```
-2. Drop `bluestaffy-<version>.jar` into your mods folder
+2. Drop **Architectury API 22.1.7 (NeoForge)** and `bluestaffy-<version>.jar` into your mods folder
 
 ```bash
-make build-neoforge   # produces neoforge/build/libs/bluestaffy-21.11.42.jar
+make build-neoforge   # produces neoforge/build/libs/bluestaffy-1.0.0.jar
 ```
 
 ### Mods folder location
@@ -105,7 +105,7 @@ Or find the spawn egg in the **Blue Staffy** creative tab (NeoForge) or the Spaw
 ## Development setup
 
 ### Requirements
-- Java 21
+- Java 25
 - [IntelliJ IDEA](https://www.jetbrains.com/idea/) (recommended) or Eclipse
 
 ### Commands
@@ -160,7 +160,7 @@ common/src/main/resources/assets/bluestaffy/
   textures/entity/             # Entity skin (64×64, blue-gray + white chest blaze)
   textures/item/               # Spawn egg texture
   models/                      # Item + block models
-  items/                       # Item definitions (1.21.11 format)
+  items/                       # Item definitions (26.x format)
   blockstates/                 # Block state definitions
   lang/en_us.json              # Translations
 ```
@@ -171,14 +171,14 @@ common/src/main/resources/assets/bluestaffy/
 
 | | |
 |---|---|
-| Minecraft | 1.21.11 |
-| Fabric Loader | 0.19.2 |
-| Fabric API | 0.141.3+1.21.11 |
-| NeoForge | 21.11.42 |
-| Architectury API | 19.0.1 |
-| Language | Java 21 |
-| Build tool | Gradle 9 + Architectury Loom 1.14 |
-| Mappings | Parchment 2025.12.20 |
+| Minecraft | 26.3 |
+| Fabric Loader | 0.20.1 |
+| Fabric API | 0.167.0+26.3 |
+| NeoForge | 26.3.0.118 |
+| Architectury API | 22.1.7 |
+| Language | Java 25 |
+| Build tool | Gradle 9.7 + Architectury Loom 1.17 (no-remap) |
+| Mappings | None — Minecraft 26.x ships unobfuscated |
 
 ---
 
@@ -187,7 +187,7 @@ common/src/main/resources/assets/bluestaffy/
 - Entity model work is done in [Blockbench](https://www.blockbench.net/) — export as a Java entity model
 - `BlueStaffyEntity` extends `Wolf`, giving taming, pathfinding, and sitting for free. Custom behaviours are added as AI goals
 - All entity logic lives in `common/` — neither the `fabric/` nor `neoforge/` modules touch game behaviour
-- Item models use the 1.21.11 `assets/<mod>/items/` definition format alongside traditional `models/item/` files
+- Item models use the `assets/<mod>/items/` definition format alongside traditional `models/item/` files
 - Run `make run-fabric` or `make run-neoforge` to test in-game — no need to install the mod separately
 
 ---

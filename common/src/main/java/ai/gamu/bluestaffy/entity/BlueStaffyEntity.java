@@ -8,6 +8,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.animal.pig.PigSoundVariants;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Items;
@@ -71,7 +72,10 @@ public class BlueStaffyEntity extends Wolf {
     // ── Sounds ─────────────────────────────────────────────────────────────────
 
     @Override
-    protected SoundEvent getAmbientSound() { return SoundEvents.PIG_AMBIENT; }
+    protected SoundEvent getAmbientSound() {
+        // 26.x groups pig sounds by variant; the classic adult snort is the original PIG_AMBIENT
+        return SoundEvents.PIG_SOUNDS.get(PigSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().value();
+    }
 
     public void playZoomiesStartSound() {
         SoundEvent bark = super.getAmbientSound();

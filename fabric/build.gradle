@@ -1,4 +1,4 @@
-apply plugin: 'io.github.goooler.shadow'
+apply plugin: 'com.gradleup.shadow'
 
 architectury {
     platformSetupLoomIde()
@@ -14,31 +14,31 @@ configurations {
 }
 
 dependencies {
-    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
-    modApi "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+    implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    api "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
 
-    modApi "dev.architectury:architectury-fabric:${rootProject.architectury_api_version}"
+    api "dev.architectury:architectury-fabric:${rootProject.architectury_api_version}"
 
-    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
+    common(project(path: ':common')) { transitive = false }
     shadowCommon(project(path: ':common', configuration: 'transformProductionFabric')) { transitive = false }
 }
 
+jar {
+    archiveClassifier = 'raw'
+}
+
+// No remapping on 26.x: the shadow JAR (mod + bundled common classes) is the release JAR
 shadowJar {
     exclude 'architectury.common.json'
 
+    dependsOn jar
+    mainSpec.sourcePaths.clear()
+    from(zipTree(jar.archiveFile))
     configurations = [project.configurations.shadowCommon]
-    archiveClassifier = 'dev-shadow'
+    archiveClassifier = null
 }
 
-remapJar {
-    input.set shadowJar.archiveFile
-    dependsOn shadowJar
-    archiveClassifier = ''
-}
-
-jar {
-    archiveClassifier = 'dev'
-}
+assemble.dependsOn shadowJar
 
 // Expand ${version} placeholder in fabric.mod.json
 tasks.named('processResources', ProcessResources).configure {
@@ -52,8 +52,8 @@ publishing {
     publications {
         mavenFabric(MavenPublication) {
             artifactId = "${rootProject.archives_base_name}-fabric"
-            artifact(remapJar) {
-                builtBy remapJar
+            artifact(shadowJar) {
+                builtBy shadowJar
             }
         }
     }
