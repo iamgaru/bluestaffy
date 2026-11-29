@@ -16,7 +16,7 @@
     "client": ["ai.gamu.bluestaffy.fabric.client.BlueStaffyFabricClient"]
   },
   "depends": {
-    "fabricloader": ">=0.20",
+    "fabricloader": ">=0.19.5",
     "fabric-api": "*",
     "architectury": ">=22.1",
     "minecraft": "~26.3",

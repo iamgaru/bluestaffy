@@ -119,8 +119,13 @@ make run-neoforge     # launch NeoForge client for live testing
 make clean            # wipe build artefacts
 make jar-fabric       # build and print the Fabric JAR path
 make jar-neoforge     # build and print the NeoForge JAR path
+make deploy           # build Fabric JAR and copy it + Fabric API + Architectury to a remote instance over SSH
 make help             # list all targets
 ```
+
+`make deploy` defaults to the `minemac` SSH host and its Modrinth "Fabric 26.3" instance; override with
+`make deploy DEPLOY_HOST=<host> DEPLOY_MC_DIR="<instance dir>"`. It replaces only the `bluestaffy-*`, `fabric-api-*`
+and `architectury-*` jars in that instance's `mods/` folder.
 
 ---
 
